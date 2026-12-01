@@ -257,3 +257,9 @@ def test_a_workspace_with_dots_that_stays_inside_is_resolved_before_use(tmp_path
         assert status == 200
         status, _ = _get(f"{base}/status?workspace={workspace / '..' / 'elsewhere'}")
         assert status == 400
+
+
+def test_a_workspace_name_that_cannot_be_a_path_is_refused_with_an_answer(tmp_path: Path) -> None:
+    with running_server(tmp_path) as base:
+        status, _ = _get(f"{base}/status?workspace=a%00b")
+        assert status == 400
