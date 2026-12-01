@@ -145,8 +145,8 @@ class Handler(MetricsHandlerMixin, BaseHTTPRequestHandler):
                     # the folder that was checked is the folder that is used
                     resolved = requested.resolve()
                     inside = resolved.is_relative_to(self.server.workspace.resolve())
-                except OSError:
-                    inside = False
+                except (OSError, ValueError):
+                    inside = False  # a name that cannot be a path (a null byte) is not inside
                 if not inside:
                     _write_error(self, 400, "workspace must be inside the workspace this server was started with")
                     return
