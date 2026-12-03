@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The refusals of the confirmation proof, its key and token files and the question to the cognitive node are covered by tests:** malformed, forged, expired and misdirected proofs, keys and tokens that cannot be used, and a node that answers with an error, a redirect or something that is not an allow.
+
 ## [0.2.6] - A workspace name with a null byte is refused with 400
 
 - **A workspace name with a null byte is refused with 400:** `GET /status?workspace=` raised an unhandled error in the handler and dropped the connection without an answer.
