@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import sys
 from pathlib import Path
@@ -37,6 +36,7 @@ from .kinematic_check import KinematicsConfigError, load_kinematics_policy
 from .shadow import ShadowError, load_shadow_policy
 from .rotation_policy import RotationConfigError, load_rotation_policy, set_active_policy
 from .trajectory import Pose, TrajectoryError, integrate_trajectory
+from hydra_umc_vla_engine.finite import is_finite
 
 PROJECT_NAME = "HYDRA-UMC-VLA-ENGINE"
 ROLE = (
@@ -75,7 +75,7 @@ def _parse_floats(text: str, expected: int, label: str) -> tuple[float, ...]:
         values = tuple(float(p) for p in parts)
     except ValueError as exc:
         raise TokenizationError(f"{label}: non-numeric value: {exc}") from exc
-    if not all(math.isfinite(value) for value in values):
+    if not all(is_finite(value) for value in values):
         raise TokenizationError(f"{label}: values must be finite")
     return values
 

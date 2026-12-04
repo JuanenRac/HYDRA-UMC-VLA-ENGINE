@@ -20,10 +20,10 @@ The file is the one given with `--config` or named by HYDRA_UMC_VLA_ENGINE_CONFI
 from __future__ import annotations
 
 import json
-import math
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
 MAX_PREDICTIONS = 16
@@ -50,7 +50,7 @@ class ConsistencyPolicy:
         if not isinstance(self.tolerance, dict) or set(self.tolerance) != set(_GROUPS):
             raise ConsistencyConfigError(f"consistency.tolerance must hold exactly {', '.join(_GROUPS)}")
         for name, value in self.tolerance.items():
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or value < 0:
                 raise ConsistencyConfigError(f"consistency.tolerance.{name} must be a number that is not negative, got {value!r}")
 
     @property
@@ -101,7 +101,7 @@ def inconsistent_steps(actions: list[tuple[float, ...]], alternatives: object, p
             if not isinstance(other, (list, tuple)) or len(other) != len(mine):
                 raise ConsistencyConfigError(f"alternatives[{which}][{step}]: expected {len(mine)} numbers")
             for index, (a, b) in enumerate(zip(mine, other, strict=False)):
-                if isinstance(b, bool) or not isinstance(b, (int, float)) or not math.isfinite(b):
+                if isinstance(b, bool) or not isinstance(b, (int, float)) or not is_finite(b):
                     raise ConsistencyConfigError(f"alternatives[{which}][{step}][{index}] must be a finite number, got {b!r}")
                 if abs(a - b) > policy.tolerance[_group(index)]:
                     bad.add(step)

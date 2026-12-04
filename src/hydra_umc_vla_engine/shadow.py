@@ -23,6 +23,7 @@ import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
 MAX_STEPS = 1000
@@ -69,7 +70,7 @@ def _sequence(value: object, label: str) -> list[tuple[float, ...]]:
             raise ShadowError(f"{label}[{step}]: expected 7 numbers")
         numbers: list[float] = []
         for index, number in enumerate(action):
-            if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
+            if isinstance(number, bool) or not isinstance(number, (int, float)) or not is_finite(number):
                 raise ShadowError(f"{label}[{step}][{index}] must be a finite number, got {number!r}")
             numbers.append(float(number))
         out.append(tuple(numbers))

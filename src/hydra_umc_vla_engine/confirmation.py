@@ -47,6 +47,7 @@ from typing import Any
 
 from .confirmation_proof import UNREACHABLE, ask_autonomy, check_node_url, proof_identifier, sign_proof
 from .trajectory import Pose
+from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
 _KEYS = {"enabled", "ttl_seconds", "token_seconds", "max_pending", "approval_validity_ms", "when_full", "single_use"}
@@ -80,7 +81,7 @@ class ConfirmationPolicy:
 
     def __post_init__(self) -> None:
         for name, value, low, high in (("ttl_seconds", self.ttl_seconds, 1.0, 3600.0), ("token_seconds", self.token_seconds, 1.0, 600.0)):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or not low <= value <= high:
                 raise ConfirmationConfigError(f"confirmation.{name} must be a number from {low:g} to {high:g}")
         if isinstance(self.max_pending, bool) or not isinstance(self.max_pending, int) or not 1 <= self.max_pending <= 256:
             raise ConfirmationConfigError("confirmation.max_pending must be an integer from 1 to 256")

@@ -16,8 +16,8 @@ hardware-independent real logic this v0 pass covers.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+from hydra_umc_vla_engine.finite import is_finite
 
 DEFAULT_VOCAB_SIZE = 256
 # A vocabulary needs at least two bins to say anything, and an absurd one only exhausts memory or loses all resolution.
@@ -86,7 +86,7 @@ def encode_action(
         raise TokenizationError(f"expected {len(specs)} action values, got {len(values)}")
     tokens = []
     for value, spec in zip(values, specs, strict=False):
-        if not math.isfinite(value):
+        if not is_finite(value):
             raise TokenizationError(f"{spec.name}: the action value must be a finite number, got {value!r}")
         clamped = _clamp(value, spec.min, spec.max)
         fraction = (clamped - spec.min) / (spec.max - spec.min)

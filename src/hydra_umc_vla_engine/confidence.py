@@ -18,10 +18,10 @@ The file is the one given with `--config` or named by HYDRA_UMC_VLA_ENGINE_CONFI
 from __future__ import annotations
 
 import json
-import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
 
@@ -35,7 +35,7 @@ class ConfidencePolicy:
     minimum: float = 0.0
 
     def __post_init__(self) -> None:
-        if isinstance(self.minimum, bool) or not isinstance(self.minimum, (int, float)) or not math.isfinite(self.minimum) or not 0.0 <= self.minimum <= 1.0:
+        if isinstance(self.minimum, bool) or not isinstance(self.minimum, (int, float)) or not is_finite(self.minimum) or not 0.0 <= self.minimum <= 1.0:
             raise ConfidenceConfigError(f"confidence.minimum must be a number from 0 to 1, got {self.minimum!r}")
 
     @property
@@ -65,7 +65,7 @@ def low_confidence_steps(confidences: object, step_count: int, policy: Confidenc
         raise ConfidenceConfigError(f"confidences: expected one number per action ({step_count}) because a minimum confidence is configured")
     low: list[int] = []
     for index, value in enumerate(confidences):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or not 0.0 <= value <= 1.0:
             raise ConfidenceConfigError(f"confidences[{index}] must be a number from 0 to 1, got {value!r}")
         if value < policy.minimum:
             low.append(index)
