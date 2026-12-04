@@ -29,6 +29,7 @@ from pathlib import Path
 
 from .rotation_policy import active_policy
 from .trajectory import Pose, compose_rotation, pose_with_orientation
+from hydra_umc_vla_engine.finite import is_finite
 
 OK = "ok"
 CLAMPED = "clamped"
@@ -108,7 +109,7 @@ class GuardResult:
 
 
 def _number(raw: object, label: str, *, positive: bool = False) -> float:
-    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not is_finite(raw):
         raise GuardConfigError(f"{label} must be a finite number, got {raw!r}")
     if positive and raw <= 0:
         raise GuardConfigError(f"{label} must be greater than 0, got {raw!r}")

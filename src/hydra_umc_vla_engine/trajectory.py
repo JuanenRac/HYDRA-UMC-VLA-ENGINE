@@ -19,6 +19,7 @@ import math
 from .action_tokens import ActionSpec, VLA_ACTION_SPACE
 from .rotation import Quaternion
 from .rotation_policy import RotationPolicy, active_policy
+from hydra_umc_vla_engine.finite import is_finite
 
 
 class TrajectoryError(ValueError):
@@ -75,7 +76,7 @@ def _require_finite(value: object, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TrajectoryError(f"{label}: expected a number")
     numeric = float(value)
-    if not math.isfinite(numeric):
+    if not is_finite(numeric):
         raise TrajectoryError(f"{label}: value must be finite")
     return numeric
 

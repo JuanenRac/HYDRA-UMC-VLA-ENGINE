@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
+
 - **The refusals of the confirmation proof, its key and token files and the question to the cognitive node are covered by tests:** malformed, forged, expired and misdirected proofs, keys and tokens that cannot be used, and a node that answers with an error, a redirect or something that is not an allow.
 
 ## [0.2.6] - A workspace name with a null byte is refused with 400

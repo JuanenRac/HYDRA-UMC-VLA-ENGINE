@@ -33,7 +33,6 @@ from __future__ import annotations
 import http.client
 import ipaddress
 import json
-import math
 import os
 import re
 import subprocess
@@ -45,6 +44,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from .trajectory import Pose
+from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
 REACHABLE, UNREACHABLE, UNAVAILABLE = "reachable", "unreachable", "unavailable"
@@ -98,11 +98,11 @@ class KinematicsPolicy:
             raise KinematicsConfigError("kinematics needs urdf and target_joint (a joint name of 1 to 64 plain characters)")
         if not self.command or any(not isinstance(c, str) or not _PART.fullmatch(c) for c in self.command) or len(self.command) > 4:
             raise KinematicsConfigError("kinematics.command is the program (and at most 3 leading arguments) as a list of plain texts")
-        if any(not isinstance(n, str) or not _NAME.fullmatch(n) or isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+        if any(not isinstance(n, str) or not _NAME.fullmatch(n) or isinstance(v, bool) or not isinstance(v, (int, float)) or not is_finite(v)
                for n, v in self.initial_joints.items()):
             raise KinematicsConfigError("kinematics.initial_joints maps joint names to finite numbers")
         for name, value, low, high in (("tolerance_m", self.tolerance_m, 0.0, 1.0), ("max_joint_step", self.max_joint_step, 0.0, 7.0), ("timeout_seconds", self.timeout_seconds, 0.0, 120.0)):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low < value <= high:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or not low < value <= high:
                 raise KinematicsConfigError(f"kinematics.{name} must be a number above {low:g} and at most {high:g}")
         if isinstance(self.max_iterations, bool) or not isinstance(self.max_iterations, int) or not 1 <= self.max_iterations <= 10000:
             raise KinematicsConfigError("kinematics.max_iterations must be an integer from 1 to 10000")
@@ -156,7 +156,7 @@ def load_kinematics_policy(path: str | os.PathLike[str] | None = None) -> Kinema
         values["command"] = tuple(values["command"])
     if "origin" in values:
         origin = values["origin"]
-        if not isinstance(origin, list) or len(origin) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in origin):
+        if not isinstance(origin, list) or len(origin) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not is_finite(v) for v in origin):
             raise KinematicsConfigError("kinematics.origin is a list of three finite numbers")
         values["origin"] = tuple(float(v) for v in origin)
     if "urdf" in values and isinstance(values["urdf"], str) and values["urdf"] and not Path(values["urdf"]).is_absolute():
@@ -238,14 +238,14 @@ def _ask_service(goal: tuple[float, float, float], joints: dict[str, float], pol
         return UNAVAILABLE, f"the kinematics service ran out of time at step {step}"
     if not answer["reached"]:
         residual = answer.get("residual")
-        text = f" (residual {residual:.6f} m)" if isinstance(residual, (int, float)) and not isinstance(residual, bool) and math.isfinite(residual) else ""
+        text = f" (residual {residual:.6f} m)" if isinstance(residual, (int, float)) and not isinstance(residual, bool) and is_finite(residual) else ""
         return UNREACHABLE, f"the kinematics service did not reach the goal{text}"
     solved = answer.get("joints")
     if not isinstance(solved, dict) or not solved:
         return None
     out: dict[str, float] = {}
     for name, value in solved.items():
-        if not isinstance(name, str) or not _NAME.fullmatch(name) or isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if not isinstance(name, str) or not _NAME.fullmatch(name) or isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value):
             return None
         out[name] = float(value)
     return REACHABLE, out
@@ -273,7 +273,7 @@ def _ask_process(goal: tuple[float, float, float], joints: dict[str, float], pol
         match = _LINE.match(line.strip())
         if match:
             solved[match.group(1)] = float(match.group(2))
-    if not solved or any(not math.isfinite(v) for v in solved.values()):
+    if not solved or any(not is_finite(v) for v in solved.values()):
         return UNAVAILABLE, f"the kinematics answered nothing readable at step {step}"
     return REACHABLE, solved
 
