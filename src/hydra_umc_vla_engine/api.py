@@ -36,6 +36,7 @@ from .hardware import check_engine_status
 from .kinematic_check import REACHABLE, UNAVAILABLE, KinematicResult, KinematicsPolicy, check_reach
 from .shadow import ShadowError, ShadowPolicy, append_log, compare_actions
 from .trajectory import Pose, TrajectoryError, integrate_trajectory
+from .host_guard import HostGuardMixin
 
 
 def _json_default(o: object) -> object:
@@ -115,7 +116,7 @@ def _strict_int(value: object, label: str) -> int:
 HEALTH_PATH = "/health"
 
 
-class Handler(MetricsHandlerMixin, BaseHTTPRequestHandler):
+class Handler(HostGuardMixin, MetricsHandlerMixin, BaseHTTPRequestHandler):
     server: "VlaEngineServer"
     metrics_service = "hydra-umc-vla-engine"
     metrics_version = __version__
