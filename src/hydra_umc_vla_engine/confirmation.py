@@ -10,14 +10,17 @@ Android app, reached through the server that knows who the person is), in two st
 
 1. **prepare** (`POST /confirmations/<id>/prepare`, with the operator): the engine answers a summary of the trajectory (how many steps, how long the path is, the longest
    step, the final pose, how many times the gripper changes, what the guard and the kinematic check said) and a `confirmationToken`. The device shows the summary.
-2. **confirm** (`POST /confirmations/<id>/confirm`, with the operator and the token): only a person who has seen the summary can send the token back. The engine checks
+2. **confirm** (`POST /confirmations/<id>/confirm`, with the operator and the token): the token of step 1 comes back. It goes to the same caller that asked for the
+   summary, so the engine cannot know that anybody read it: that is the job of the device that shows it. The engine checks
    that the token is genuine (an HMAC-SHA256 under the installation key, so nobody else can mint one), that it is the last one issued for this proposal, that it is
    for this operator and this fingerprint, and that it has not expired; it is accepted once. The answer is an **approval**: the fingerprint, the robot, the operator and a short
    time window, signed with the same key, which the layer that executes checks with `verify_approval`.
 
-`POST /confirmations/<id>/reject` throws the proposal away. A proposal that is not confirmed within `ttl_seconds` is forgotten. The engine does not authenticate people: the
-operator is named by the caller that holds the bearer token of the API (the server that relays the Watch or the app), and the token of step 1 is bound to that name, so step 2
-has to come under the same name. At most `max_pending` proposals wait at the same time; the oldest is dropped to make room.
+`POST /confirmations/<id>/reject` throws the proposal away. A proposal that is not confirmed within `ttl_seconds` is forgotten. With `require_identity` (on by default)
+`prepare` and `confirm` need the signed token of a person (`--identity-key-file`, server_identity.py) and the operator is that person: the bearer token of the API alone
+cannot approve anything (it can still read the pending proposals and reject one). With `"require_identity": false` the operator is whatever name the caller that holds the
+bearer token writes. In both cases the token of step 1 is bound to the name, so step 2 has to come under the same one. At most `max_pending` proposals wait at the same
+time; the oldest is dropped to make room.
 
 It is off unless the `confirmation` section of the configuration file says `"enabled": true`, and it needs the key of the signed proposals (`--proposal-key-file`):
 
@@ -50,7 +53,7 @@ from .trajectory import Pose
 from hydra_umc_vla_engine.finite import is_finite
 
 CONFIG_ENV = "HYDRA_UMC_VLA_ENGINE_CONFIG"
-_KEYS = {"enabled", "ttl_seconds", "token_seconds", "max_pending", "approval_validity_ms", "when_full", "single_use"}
+_KEYS = {"enabled", "ttl_seconds", "token_seconds", "max_pending", "approval_validity_ms", "when_full", "single_use", "require_identity"}
 WHEN_FULL = ("drop_oldest", "refuse")
 _OPERATOR = re.compile(r"[A-Za-z0-9_.:@-]{1,64}")
 _APPROVAL_ID = re.compile(r"[0-9a-f]{16,64}")
@@ -78,6 +81,7 @@ class ConfirmationPolicy:
     approval_validity_ms: int = 10_000
     when_full: str = "drop_oldest"
     single_use: bool = False
+    require_identity: bool = True
 
     def __post_init__(self) -> None:
         for name, value, low, high in (("ttl_seconds", self.ttl_seconds, 1.0, 3600.0), ("token_seconds", self.token_seconds, 1.0, 600.0)):
@@ -93,6 +97,8 @@ class ConfirmationPolicy:
             raise ConfirmationConfigError("confirmation.enabled must be true or false")
         if not isinstance(self.single_use, bool):
             raise ConfirmationConfigError("confirmation.single_use must be true or false")
+        if not isinstance(self.require_identity, bool):
+            raise ConfirmationConfigError("confirmation.require_identity must be true or false")
 
 
 def load_confirmation_policy(path: str | os.PathLike[str] | None = None) -> ConfirmationPolicy:

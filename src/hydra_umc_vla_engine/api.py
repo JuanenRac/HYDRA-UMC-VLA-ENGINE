@@ -233,6 +233,10 @@ class Handler(MetricsHandlerMixin, BaseHTTPRequestHandler):
                 _write_error(self, 403, "operator is not the person who is signed in")
                 return
             operator = identity.username
+        elif store.policy.require_identity and action in ("prepare", "confirm"):
+            # The bearer token of the API is held by programs: it does not stand for a person who read the summary.
+            _write_error(self, 403, "a person has to sign in with HYDRA-UMC-SERVER to confirm a proposal")
+            return
         try:
             if action == "prepare":
                 result = store.prepare(pending_id, operator)

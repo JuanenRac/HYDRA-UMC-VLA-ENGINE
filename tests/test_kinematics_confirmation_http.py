@@ -311,8 +311,30 @@ def test_the_confirmation_section_of_the_configuration_file(tmp_path: Path) -> N
         load_confirmation_policy(tmp_path / "bad.json")
 
 
+def test_the_api_token_alone_cannot_prepare_or_confirm_a_proposal(tmp_path: Path) -> None:
+    from hydra_umc_vla_engine import server_identity as si
+
+    key = b"a-signing-key-of-more-than-32-characters!"
+    for identity_key in (None, key):
+        for base, server in _serve(tmp_path, confirmations=_store(), token="t" * 16):
+            server.identity_key = identity_key
+            status, answer = _integrate(base, "t" * 16)
+            assert status == 200
+            pending_id = answer["proposal"]["confirmation"]["pending_id"]
+            assert _call(base + f"/confirmations/{pending_id}/prepare", {"operator": "ana"}, "t" * 16)[0] == 403
+            assert _call(base + f"/confirmations/{pending_id}/confirm", {"operator": "ana", "confirmationToken": "a.b"}, "t" * 16)[0] == 403
+            # it can still throw the proposal away
+            assert _call(base + f"/confirmations/{pending_id}/reject", {"operator": "ana"}, "t" * 16)[0] == 200
+    # a viewer reads, and does not confirm
+    for base, server in _serve(tmp_path, confirmations=_store()):
+        server.identity_key = key
+        status, answer = _integrate(base, si.sign_token(key, "ana", "operator"))
+        pending_id = answer["proposal"]["confirmation"]["pending_id"]
+        assert _call(base + f"/confirmations/{pending_id}/prepare", {}, si.sign_token(key, "eva", "viewer"))[0] == 401
+
+
 def test_the_whole_flow_over_http(tmp_path: Path) -> None:
-    store = _store()
+    store = _store(require_identity=False)
     for base, _ in _serve(tmp_path, confirmations=store, token="t" * 16):
         status, answer = _integrate(base, "t" * 16)
         assert status == 200

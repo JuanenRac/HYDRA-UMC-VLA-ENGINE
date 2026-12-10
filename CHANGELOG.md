@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The API token alone can no longer confirm a proposal:** `prepare` and `confirm` now need the signed token of a person of HYDRA-UMC-SERVER, and with the confirmation on the engine does not start without `--identity-key-file`. `"require_identity": false` in the `confirmation` section restores the old behaviour, where whoever holds the API token confirms under any name.
+
 - **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
 
 - **The refusals of the confirmation proof, its key and token files and the question to the cognitive node are covered by tests:** malformed, forged, expired and misdirected proofs, keys and tokens that cannot be used, and a node that answers with an error, a redirect or something that is not an allow.

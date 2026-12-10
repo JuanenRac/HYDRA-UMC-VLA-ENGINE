@@ -156,8 +156,14 @@ def test_the_confirmation_of_proposals_needs_the_key_and_the_hmac_signing(monkey
     assert _serve(monkeypatch, "--config", str(config)) == 2
     assert "needs --proposal-key-file and --robot-id" in capsys.readouterr().err
     assert _serve(monkeypatch, "--config", str(config), "--proposal-key-file", str(key), "--robot-id", "arm-1", "--proposal-signing", "ed25519") == 2
-    assert _serve(monkeypatch, "--config", str(config), "--proposal-key-file", str(key), "--robot-id", "arm-1") == 0
+    assert _serve(monkeypatch, "--config", str(config), "--proposal-key-file", str(key), "--robot-id", "arm-1") == 2
+    assert "needs --identity-key-file" in capsys.readouterr().err
+    identity = tmp_path / "identity.key"
+    identity.write_text("i" * 40, encoding="utf-8")
+    assert _serve(monkeypatch, "--config", str(config), "--proposal-key-file", str(key), "--robot-id", "arm-1", "--identity-key-file", str(identity)) == 0
     assert "CONFIRMATION ON" in capsys.readouterr().out
+    config.write_text(json.dumps({"confirmation": {"enabled": True, "require_identity": False}}), encoding="utf-8")
+    assert _serve(monkeypatch, "--config", str(config), "--proposal-key-file", str(key), "--robot-id", "arm-1") == 0
 
 
 @pytest.mark.parametrize(("section", "content"), [

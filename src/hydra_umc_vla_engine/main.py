@@ -202,6 +202,9 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         if signer is None:
             print("error: the confirmation of proposals needs --proposal-key-file and --robot-id: the approval is signed with that key for that robot", file=sys.stderr)
             return 2
+        if confirmation.require_identity and identity_key is None:
+            print('error: the confirmation of proposals needs --identity-key-file, so that a person confirms (or "require_identity": false in the confirmation section, which lets whoever holds the API token confirm)', file=sys.stderr)
+            return 2
         if args.proposal_signing == "ed25519":
             print("error: the confirmation of proposals is signed with a shared (HMAC) key: it does not go with --proposal-signing ed25519", file=sys.stderr)
             return 2
