@@ -331,6 +331,8 @@ def test_the_api_token_alone_cannot_prepare_or_confirm_a_proposal(tmp_path: Path
         status, answer = _integrate(base, si.sign_token(key, "ana", "operator"))
         pending_id = answer["proposal"]["confirmation"]["pending_id"]
         assert _call(base + f"/confirmations/{pending_id}/prepare", {}, si.sign_token(key, "eva", "viewer"))[0] == 401
+        # the name the server signs its own calls with is a program, whatever role it carries
+        assert _call(base + f"/confirmations/{pending_id}/prepare", {}, si.sign_token(key, "hydra-umc-server", "operator"))[0] == 403
 
 
 def test_the_whole_flow_over_http(tmp_path: Path) -> None:

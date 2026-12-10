@@ -114,6 +114,8 @@ def _strict_int(value: object, label: str) -> int:
 
 # GET path the project manifest declares as the health probe; it carries no token
 HEALTH_PATH = "/health"
+# the name HYDRA-UMC-SERVER puts in the tokens it signs for itself
+SERVER_ACCOUNT = "hydra-umc-server"
 
 
 class Handler(HostGuardMixin, MetricsHandlerMixin, BaseHTTPRequestHandler):
@@ -228,6 +230,10 @@ class Handler(HostGuardMixin, MetricsHandlerMixin, BaseHTTPRequestHandler):
             return
         operator = body.get("operator")
         identity = getattr(self, "identity", None)
+        if identity is not None and identity.username == SERVER_ACCOUNT and store.policy.require_identity and action in ("prepare", "confirm"):
+            # the SERVER signs calls of its own with this name: it is a program, not the person who read the summary
+            _write_error(self, 403, "a person has to sign in with HYDRA-UMC-SERVER to confirm a proposal")
+            return
         if self.server.identity_key is not None and identity is not None:
             # The person is the one who signed in with the identity of the SERVER: the body cannot name somebody else.
             if operator is not None and operator != identity.username:
