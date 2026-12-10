@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.7] - Hardening and fixes
 
 - **The own token of the server no longer counts as a person:** a call the server signs in its own name (`hydra-umc-server`) could prepare and confirm a proposal. It is refused with `403`.
 
