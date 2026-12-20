@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Property tests of the action tokens and the trajectory with hypothesis.
 
 hypothesis is a development dependency only (the `dev` extra); where it is not installed this module is skipped, and the
