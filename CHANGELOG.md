@@ -8,6 +8,10 @@ All notable changes to this project are documented here.
 
 - The name and e-mail of the author are now in the file headers.
 
+### Tests
+
+- The failures, limits and hostile input of the pure Ed25519 code, the rotation and shadow configuration files, the shadow comparison and its log, the model-weights probe and the shadow, trajectory and token routes are covered with deterministic tests (78 new tests; branch coverage of the suite rises from 95 % to 97 %).
+
 ## [0.2.8] - Current shared tools and README, no scheduled workflows
 
 - **The shared project tool is refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.
