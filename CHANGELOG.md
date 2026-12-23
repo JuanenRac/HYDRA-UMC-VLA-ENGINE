@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - The README files in the eight languages state the current number of automated tests, 592.
 - The name and e-mail of the author are now in the file headers.
+- The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.
 
 ### Tests
 
