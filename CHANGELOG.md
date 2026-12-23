@@ -6,8 +6,13 @@ All notable changes to this project are documented here.
 
 ### Changed
 
-- The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.
+- The README files in the eight languages state the current number of automated tests, 592.
 - The name and e-mail of the author are now in the file headers.
+- The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.
+
+### Tests
+
+- The failures, limits and hostile input of the pure Ed25519 code, the rotation and shadow configuration files, the shadow comparison and its log, the model-weights probe and the shadow, trajectory and token routes are covered with deterministic tests (78 new tests; branch coverage of the suite rises from 95 % to 97 %).
 
 ## [0.2.8] - Current shared tools and README, no scheduled workflows
 
