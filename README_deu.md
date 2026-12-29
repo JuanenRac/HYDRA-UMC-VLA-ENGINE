@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **Stand von Sicherheit (Safety) und Security:** Dieses Ökosystem ist kein zertifiziertes Sicherheitssystem. Es gibt noch keinen Hardware-E-STOP-Pfad, keine von der Firmware durchgesetzten Grenzen oder Verriegelungen und keinen verifizierten Bewegungsbefehl; Firmware-Images werden mit CRC-32 und einer Ed25519-Signatur geprüft, und ein Release-Build verweigert die veröffentlichten Entwicklungsschlüssel (die URTC-Bootloader hinter dem Relais verwenden keinen gemeinsamen Schlüssel mehr: die Hauptplatine prüft einen Ed25519-Eintrag gegen eine Tabelle öffentlicher Schlüssel, und eine Erweiterungsplatine installiert ein Abbild nur, wenn die Hauptplatine ihr genau dieses Abbild bestätigt hat); TLS und gegenseitiges TLS sind optional und standardmäßig aus; noch keine eigene Platine wurde bestückt oder getestet. Lesen Sie die [Sicherheitsbasis](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) und das [Bedrohungsmodell](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md), bevor Sie sich für die Sicherheit einer Person auf eine Aussage hier verlassen.
+> **Stand von Sicherheit (Safety) und Security:** Dieses Ökosystem ist kein zertifiziertes Sicherheitssystem. Es gibt noch keinen Hardware-E-STOP-Pfad, keine von der Firmware durchgesetzten Grenzen oder Verriegelungen; Bewegungsbefehle haben echte Maschinen nur an einem 3D-Drucker und einem Bestückungsautomaten bewegt (nicht an einer CNC oder einem Laser), und kein Stopp hier ist eine Sicherheitsfunktion; Firmware-Images werden mit CRC-32 und einer Ed25519-Signatur geprüft, und ein Release-Build verweigert die veröffentlichten Entwicklungsschlüssel (die URTC-Bootloader hinter dem Relais verwenden keinen gemeinsamen Schlüssel mehr: die Hauptplatine prüft einen Ed25519-Eintrag gegen eine Tabelle öffentlicher Schlüssel, und eine Erweiterungsplatine installiert ein Abbild nur, wenn die Hauptplatine ihr genau dieses Abbild bestätigt hat); TLS und gegenseitiges TLS sind optional und standardmäßig aus; noch keine eigene Platine wurde bestückt oder getestet. Lesen Sie die [Sicherheitsbasis](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) und das [Bedrohungsmodell](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md), bevor Sie sich für die Sicherheit einer Person auf eine Aussage hier verlassen.
 
 ---
 
@@ -174,6 +174,16 @@ neben seinen drei Geschwistern (Voice-UI, Semantic-Planner, Docs-QA) ein:
   dasselbe echte Verzeichnis, das `check_shared_models()` dieses Repos
   bereits prüft.
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/tokens.png" alt="Aktions-Token" width="100%">
+</p>
+
+<p align="center"><em>Eine als Token codierte Aktion und eine kurze Aktionsfolge, die zu einer Bahn integriert wird.</em></p>
+
 ## 🔒 Sicherheit und Schutz
 
 Trajektorienvorschläge können signiert werden (standardmäßig aus): `serve --proposal-key-file DATEI --robot-id ROBOT [--proposal-valid-seconds N]` fügt dem, was `POST /trajectory/integrate` liefert, `robot_id`, `issued_at_ms`, `expires_at_ms` und eine HMAC-SHA256-`signature` hinzu (standardmäßig 60 Sekunden gültig, höchstens 600), und `verify_proposal()` lehnt einen veränderten, abgelaufenen, in der Zukunft datierten oder für einen anderen Roboter gedachten Vorschlag ab. Ein Vorschlag ist weiterhin nie ein Befehl. Der Schlüssel (mindestens 16 Bytes) liegt in einer Datei der Installation, nie im Repository.
@@ -292,7 +302,7 @@ HYDRA-UMC-VLA-ENGINE/
 │   └── main.py                 CLI-Einstiegspunkt (nackter Aufruf + `tokens`/`trajectory`/`status`)
 ├── tests/                      Echte pytest-Suite (action_tokens, trajectory, manifest, hardware, hailo_runtime, api, CLI)
 ├── docs/                       Dokumentation und Benchmarks
-├── images/                     Medien und Diagramme
+├── images/                     README-Banner und Screenshots
 ├── configs/                    Konfiguration der Rotationsdeltas
 ├── systemd/                    Dienst-Unit
 ├── tools/                      Projektwerkzeuge und CI-Prüfungen

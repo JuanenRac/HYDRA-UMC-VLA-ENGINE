@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **Stato di sicurezza (safety e security):** questo ecosistema non è un sistema di sicurezza certificato. Non esiste ancora un percorso E-STOP hardware, né limiti o interblocchi imposti dal firmware, né un comando di movimento verificato; le immagini firmware sono controllate con CRC-32 e una firma Ed25519, e una compilazione di rilascio rifiuta le chiavi di sviluppo pubblicate (i bootloader di URTC dietro il relè non usano più una chiave condivisa: la scheda principale verifica un record Ed25519 rispetto a una tabella di chiavi pubbliche, e una scheda di espansione installa un'immagine solo se la scheda principale le ha confermato proprio quell'immagine); TLS e TLS reciproco sono opzionali e disattivati per impostazione predefinita; nessuna scheda propria è stata ancora assemblata o provata. Leggi la [base di sicurezza](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e il [modello delle minacce](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) prima di fidarti di qualsiasi affermazione qui per la sicurezza di una persona.
+> **Stato di sicurezza (safety e security):** questo ecosistema non è un sistema di sicurezza certificato. Non esiste ancora un percorso E-STOP hardware, né limiti o interblocchi imposti dal firmware; i comandi di movimento hanno mosso macchine reali solo su una stampante 3D e una macchina pick and place (non su una CNC né su un laser), e nessun arresto qui è una funzione di sicurezza; le immagini firmware sono controllate con CRC-32 e una firma Ed25519, e una compilazione di rilascio rifiuta le chiavi di sviluppo pubblicate (i bootloader di URTC dietro il relè non usano più una chiave condivisa: la scheda principale verifica un record Ed25519 rispetto a una tabella di chiavi pubbliche, e una scheda di espansione installa un'immagine solo se la scheda principale le ha confermato proprio quell'immagine); TLS e TLS reciproco sono opzionali e disattivati per impostazione predefinita; nessuna scheda propria è stata ancora assemblata o provata. Leggi la [base di sicurezza](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e il [modello delle minacce](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) prima di fidarti di qualsiasi affermazione qui per la sicurezza di una persona.
 
 ---
 
@@ -175,6 +175,16 @@ fratelli (Voice-UI, Semantic-Planner, Docs-QA):
   workspace fratello più in alto, la stessa directory reale che
   `check_shared_models()` di quel repository già controlla.
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/tokens.png" alt="Token di azione" width="100%">
+</p>
+
+<p align="center"><em>Un'azione codificata in token, e una breve sequenza di azioni integrata in una traiettoria.</em></p>
+
 ## 🔒 Sicurezza e protezione
 
 Le proposte di traiettoria possono essere firmate (spento per impostazione predefinita): `serve --proposal-key-file FILE --robot-id ROBOT [--proposal-valid-seconds N]` aggiunge `robot_id`, `issued_at_ms`, `expires_at_ms` e una `signature` HMAC-SHA256 a ciò che restituisce `POST /trajectory/integrate` (valida 60 secondi per impostazione predefinita, 600 al massimo), e `verify_proposal()` rifiuta una proposta alterata, scaduta, con data futura o di un altro robot. Una proposta non è comunque mai un ordine. La chiave (almeno 16 byte) sta in un file dell'installazione, mai nel repository.
@@ -293,7 +303,7 @@ HYDRA-UMC-VLA-ENGINE/
 │   └── main.py                 Entry point CLI (invocazione nuda + `tokens`/`trajectory`/`status`)
 ├── tests/                      Suite pytest reale (action_tokens, trajectory, manifest, hardware, hailo_runtime, api, CLI)
 ├── docs/                       Documentazione e benchmark
-├── images/                     Media e diagrammi
+├── images/                     Banner e schermate del README
 ├── configs/                    configurazione dei delta di rotazione
 ├── systemd/                    unità di servizio
 ├── tools/                      strumenti del progetto e controlli della CI

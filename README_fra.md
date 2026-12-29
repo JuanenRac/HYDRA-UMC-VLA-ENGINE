@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **État de la sûreté et de la cybersécurité :** cet écosystème n'est pas un système de sécurité certifié. Il n'existe pas encore de chaîne d'E-STOP matérielle, ni de limites ou de verrouillages imposés par le firmware, ni de commande de mouvement vérifiée ; les images de firmware sont contrôlées par CRC-32 et une signature Ed25519, et une compilation de version refuse les clés de développement publiées (les chargeurs d'URTC derrière le relais n'utilisent plus de clé partagée : la carte principale vérifie un enregistrement Ed25519 contre une table de clés publiques, et une carte d'extension n'installe une image que si la carte principale lui a confirmé cette image exacte) ; TLS et TLS mutuel sont optionnels et désactivés par défaut ; aucune carte propre n'a encore été assemblée ni testée. Lisez la [base de sécurité](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) et le [modèle de menaces](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) avant de vous fier à une affirmation d'ici pour la sécurité d'une personne.
+> **État de la sûreté et de la cybersécurité :** cet écosystème n'est pas un système de sécurité certifié. Il n'existe pas encore de chaîne d'E-STOP matérielle, ni de limites ou de verrouillages imposés par le firmware; des commandes de mouvement n'ont déplacé de vraies machines que sur une imprimante 3D et une machine de placement (pick and place), pas sur une CNC ni un laser, et aucun arrêt ici n'est une fonction de sécurité ; les images de firmware sont contrôlées par CRC-32 et une signature Ed25519, et une compilation de version refuse les clés de développement publiées (les chargeurs d'URTC derrière le relais n'utilisent plus de clé partagée : la carte principale vérifie un enregistrement Ed25519 contre une table de clés publiques, et une carte d'extension n'installe une image que si la carte principale lui a confirmé cette image exacte) ; TLS et TLS mutuel sont optionnels et désactivés par défaut ; aucune carte propre n'a encore été assemblée ni testée. Lisez la [base de sécurité](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) et le [modèle de menaces](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) avant de vous fier à une affirmation d'ici pour la sécurité d'une personne.
 
 ---
 
@@ -176,6 +176,16 @@ frères (Voice-UI, Semantic-Planner, Docs-QA) :
   haut, le même répertoire réel que `check_shared_models()` de ce dépôt
   vérifie déjà.
 
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/tokens.png" alt="Jetons d'action" width="100%">
+</p>
+
+<p align="center"><em>Une action codée en jetons, et une courte séquence d'actions intégrée en trajectoire.</em></p>
+
 ## 🔒 Sécurité et protection
 
 Les propositions de trajectoire peuvent être signées (désactivé par défaut) : `serve --proposal-key-file FICHIER --robot-id ROBOT [--proposal-valid-seconds N]` ajoute `robot_id`, `issued_at_ms`, `expires_at_ms` et une `signature` HMAC-SHA256 à ce que renvoie `POST /trajectory/integrate` (valable 60 secondes par défaut, 600 au plus), et `verify_proposal()` refuse une proposition altérée, expirée, datée du futur ou destinée à un autre robot. Une proposition n'est toujours jamais un ordre. La clé (au moins 16 octets) se trouve dans un fichier de l'installation, jamais dans le dépôt.
@@ -294,7 +304,7 @@ HYDRA-UMC-VLA-ENGINE/
 │   └── main.py                 Point d'entrée CLI (invocation nue + `tokens`/`trajectory`/`status`)
 ├── tests/                      Suite pytest réelle (action_tokens, trajectory, manifest, hardware, hailo_runtime, api, CLI)
 ├── docs/                       Documentation et benchmarks
-├── images/                     Médias et diagrammes
+├── images/                     Bannière et captures du README
 ├── configs/                    configuration des deltas de rotation
 ├── systemd/                    unité de service
 ├── tools/                      outils du projet et vérifications de la CI
