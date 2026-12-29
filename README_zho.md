@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **安全与安防现状:**本生态系统不是经认证的安全系统。目前尚无硬件 E-STOP 通路,没有由固件强制执行的限位或联锁,也没有经过验证的运动指令;固件映像使用 CRC-32 和 Ed25519 签名校验,发布构建会拒绝已公开的开发密钥(中继之后的 URTC 引导程序不再使用共享密钥:主板用公钥表校验 Ed25519 记录,扩展板只有在主板确认了该确切映像之后才会安装它);TLS 与双向 TLS 均为可选项,默认关闭;自制电路板尚未组装或测试。在依赖此处任何说法来保障人身安全之前,请先阅读[安全基线](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md)和[威胁模型](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md)。
+> **安全与安防现状:**本生态系统不是经认证的安全系统。目前尚无硬件 E-STOP 通路,没有由固件强制执行的限位或联锁;运动指令仅在一台 3D 打印机和一台贴片机上驱动过真实机器(未在 CNC 或激光机上),这里的任何停止都不是安全功能;固件映像使用 CRC-32 和 Ed25519 签名校验,发布构建会拒绝已公开的开发密钥(中继之后的 URTC 引导程序不再使用共享密钥:主板用公钥表校验 Ed25519 记录,扩展板只有在主板确认了该确切映像之后才会安装它);TLS 与双向 TLS 均为可选项,默认关闭;自制电路板尚未组装或测试。在依赖此处任何说法来保障人身安全之前,请先阅读[安全基线](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md)和[威胁模型](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md)。
 
 ---
 
@@ -129,6 +129,16 @@ flowchart LR
 * **为何 `status` 报告的是 `hardware_ready_no_inference` 而不是“就绪”。** 即便真实的 Hailo-10 设备和真实的模型权重都已具备，这个 v0 仍然没有真正的推理代码——在那个时点宣称就绪将是关于一项尚不存在的能力的真实谎言。`hardware.py` 的 `determine_mode()` 会先检查加速器（一次廉价的设备节点探测），再检查模型权重，这与 `HYDRA-UMC-DETECTION-HEF` 的 `safe_load()` 已经采用的“最廉价前提条件优先”的顺序相同。
 * **为何 `model_weights_available()` 检查的是父项目的 `models/`，而不是本地的。** 本子项目没有自己的 `models/`（已被省略——见上一条）——真实的共享权重存放在父项目 `HYDRA-UMC-COGNITIVE-NODE` 自身的 `models/` 中，位于同级工作区上一层，正是该仓库自身的 `check_shared_models()` 已经检查的那个真实目录。
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/tokens.png" alt="动作令牌" width="100%">
+</p>
+
+<p align="center"><em>将一个动作编码为令牌，并把一小段动作序列积分为轨迹。</em></p>
+
 ## 🔒 安全与防护
 
 轨迹提案可以签名（默认关闭）：`serve --proposal-key-file 文件 --robot-id ROBOT [--proposal-valid-seconds N]` 会在 `POST /trajectory/integrate` 返回的内容中加入 `robot_id`、`issued_at_ms`、`expires_at_ms` 和 HMAC-SHA256 `signature`（默认有效 60 秒，最长 600 秒），`verify_proposal()` 会拒绝被篡改、已过期、日期在未来或属于其他机器人的提案。提案仍然不是命令。密钥（至少 16 字节）放在安装目录中的文件里，绝不放进仓库。
@@ -231,7 +241,7 @@ HYDRA-UMC-VLA-ENGINE/
 │   └── main.py                 CLI 入口点（裸调用 + `tokens`/`trajectory`/`status`）
 ├── tests/                      真实 pytest 套件（action_tokens、trajectory、manifest、hardware、hailo_runtime、api、CLI）
 ├── docs/                       文档与基准测试
-├── images/                     媒体与图表
+├── images/                     README 横幅和截图
 ├── configs/                    旋转增量配置
 ├── systemd/                    服务单元
 ├── tools/                      项目工具和 CI 检查

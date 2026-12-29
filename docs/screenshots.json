@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "tokens.png",
+      "alt": {
+        "en": "Action tokens",
+        "es": "Tokens de acción",
+        "fr": "Jetons d'action",
+        "it": "Token di azione",
+        "de": "Aktions-Token",
+        "zh": "动作令牌",
+        "ja": "アクショントークン",
+        "pt": "Tokens de ação"
+      },
+      "caption": {
+        "en": "An action coded as tokens, and a short action sequence integrated into a trajectory.",
+        "es": "Una acción codificada como tokens, y una secuencia corta de acciones integrada en una trayectoria.",
+        "fr": "Une action codée en jetons, et une courte séquence d'actions intégrée en trajectoire.",
+        "it": "Un'azione codificata in token, e una breve sequenza di azioni integrata in una traiettoria.",
+        "de": "Eine als Token codierte Aktion und eine kurze Aktionsfolge, die zu einer Bahn integriert wird.",
+        "zh": "将一个动作编码为令牌，并把一小段动作序列积分为轨迹。",
+        "ja": "アクションをトークンに符号化し、短いアクション列を軌道に積分します。",
+        "pt": "Uma ação codificada em tokens e uma sequência curta de ações integrada numa trajetória."
+      }
+    }
+  ]
+}
