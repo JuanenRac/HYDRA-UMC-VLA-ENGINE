@@ -44,8 +44,9 @@ def contains_model_artifact(
         if not root_dir.is_dir() or root_dir.is_symlink():
             return False
         visited = 0
-        for root, _dirs, files in os.walk(root_dir, followlinks=False):
-            for name in files:
+        for root, dirs, files in os.walk(root_dir, followlinks=False):
+            dirs.sort()  # the file limit must not depend on the order the file system lists the names
+            for name in sorted(files):
                 visited += 1
                 if visited > max_files:
                     return False
